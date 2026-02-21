@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Capital - Capitalism</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <main id="app" class="app" aria-live="polite">
+    <!-- injected -->
+  </main>
+
+  <template id="tpl-menu">
+    <section class="screen">
+      <header class="header">
+        <h1 class="title" data-i18n="game.title">Capital - Capitalism</h1>
+        <p class="subtitle" data-i18n="game.tagline">Idle + economic management (1-bit)</p>
+      </header>
+
+      <div class="panel">
+        <div class="row" style="justify-content: space-between; align-items: end;">
+          <label class="field" style="min-width: 220px;">
+            <span class="field__label" data-i18n="menu.language">Language</span>
+            <select id="languageSelect" class="input">
+              <option value="en">English</option>
+              <option value="es">Español</option>
+              <option value="pt">Português</option>
+            </select>
+          </label>
+
+          <div class="field" style="min-width: 260px;">
+            <span class="field__label" data-i18n="menu.music">Music</span>
+            <div class="row" style="align-items:center;">
+              <button id="btnMusicToggle" class="btn" type="button" data-i18n="menu.musicOff">Music: Off</button>
+              <input id="musicVolume" class="slider" type="range" min="0" max="100" value="60" aria-label="" data-i18n-aria-label="menu.volume" />
+            </div>
+          </div>
+        </div>
+
+        <div id="saveSlot" class="saveSlot" hidden>
+          <div class="saveSlot__title" data-i18n="menu.lastSave">Last Save</div>
+          <div id="saveSlotText" class="saveSlot__text">-</div>
+          <div class="row">
+            <button id="btnContinue" class="btn btn--primary" type="button" data-i18n="menu.continue">Continue</button>
+          </div>
+          <div class="hr"></div>
+        </div>
+
+        <label class="field">
+          <span class="field__label" data-i18n="menu.countryNameLabel">Your country name</span>
+          <input id="playerCountryName" class="input" type="text" maxlength="24" placeholder="Ex.: Nova Albion" data-i18n-placeholder="menu.countryNamePh" autocomplete="off" />
+        </label>
+
+        <div class="row">
+          <button id="btnPlay" class="btn btn--primary" type="button" data-i18n="menu.play">Play</button>
+          <button id="btnCredits" class="btn" type="button" data-i18n="menu.credits">Credits</button>
+        </div>
+
+        <div class="row row--small">
+          <button id="btnReset" class="btn btn--ghost" type="button" title="" data-i18n-title="menu.resetTitle" data-i18n="menu.reset">Reset Save</button>
+        </div>
+      </div>
+
+      <footer class="footer">
+        <small data-i18n="menu.jam">Jam: 1-Bit Jam 9</small>
+      </footer>
+    </section>
+  </template>
+
+  <template id="tpl-credits">
+    <section class="screen">
+      <header class="header">
+        <h2 class="title" data-i18n="credits.title">Credits</h2>
+      </header>
+
+      <div class="panel">
+        <p><strong data-i18n="credits.dev">Developer:</strong> Mateus Tormes Gervazioni</p>
+        <p>
+          <a class="link" href="https://www.linkedin.com/in/mateus-tormes-gervazioni/" target="_blank" rel="noreferrer">LinkedIn</a>
+        </p>
+        <p>
+          <a class="link" href="https://itch.io/jam/1-bit-jam-9" target="_blank" rel="noreferrer" data-i18n="credits.jam">1-Bit Jam 9 (itch.io)</a>
+        </p>
+
+        <div class="row">
+          <button id="btnBackFromCredits" class="btn btn--primary" type="button" data-i18n="common.back">Back</button>
+        </div>
+      </div>
+    </section>
+  </template>
+
+  <template id="tpl-select">
+    <section class="screen">
+      <header class="header">
+        <h2 class="title" data-i18n="select.title">Country Selection</h2>
+        <p class="subtitle" data-i18n="select.subtitle">Click a country on the map</p>
+      </header>
+
+      <div class="panel panel--wide">
+        <div class="mapWrap" id="selectMapWrap"></div>
+        <div class="hint" id="selectHint" data-i18n="select.none">No country selected.</div>
+        <div class="row">
+          <button id="btnBackToMenu" class="btn" type="button" data-i18n="common.back">Back</button>
+        </div>
+      </div>
+    </section>
+  </template>
+
+  <template id="tpl-game">
+    <section class="game">
+      <aside class="sidebar" aria-label="" data-i18n-aria-label="aria.sidebar">
+        <div class="sidebar__header">
+          <div class="kvs">
+            <div class="kv"><span class="kv__k" data-i18n="hud.country">Country</span><span class="kv__v" id="uiCountryName">-</span></div>
+            <div class="kv"><span class="kv__k" data-i18n="hud.capital">Capital</span><span class="kv__v" id="uiMoney">-</span></div>
+            <div class="kv"><span class="kv__k" data-i18n="hud.mps">$/s</span><span class="kv__v" id="uiMps">-</span></div>
+          </div>
+        </div>
+
+        <div class="sidebar__body" aria-label="" data-i18n-aria-label="aria.sidebarBody">
+          <div class="sidebar__stats" id="uiStats"></div>
+
+          <div class="sidebar__upgrades">
+            <h3 class="sectionTitle" data-i18n="game.upgrades">Upgrades</h3>
+            <div class="upgrades" id="uiUpgrades"></div>
+          </div>
+        </div>
+
+        <div class="sidebar__footer">
+          <button id="btnSaveNow" class="btn btn--ghost" type="button" data-i18n="common.save">Save</button>
+          <button id="btnExit" class="btn" type="button" data-i18n="common.exit">Exit</button>
+        </div>
+      </aside>
+
+      <section class="stage" aria-label="" data-i18n-aria-label="aria.map">
+        <header class="stage__header">
+          <div class="stage__title" data-i18n="game.world">Global Dominion</div>
+          <div class="stage__sub" id="uiStageSub" data-i18n="game.mapHint">Click a country to buy/annex.</div>
+        </header>
+
+        <div class="stage__map" id="gameMapWrap"></div>
+
+        <div class="stage__footer" id="uiMessage" role="status"></div>
+      </section>
+    </section>
+  </template>
+
+  <script src="js/countries.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
